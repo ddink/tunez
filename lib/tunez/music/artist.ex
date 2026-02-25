@@ -38,4 +38,7 @@ defmodule Tunez.Music.Artist do
     default_accept [:name, :biography]
   end
 
+  relationships do
+    has_many :albums, Tunez.Music.Album
+  end
 end
