@@ -67,4 +67,11 @@ defmodule Tunez.Music.Album do
     identity :unique_album_names_per_artist, [:name, :artist_id],
       message: "already exists for this artist"
   end
+
+  # calculations do
+  #   calculate :years_ago, :integer, expr(2026 - year_released)
+  #   calculate :string_years_ago,
+  #            :string,
+  #            expr("wow, this was released " <> years_ago <> " years ago!")
+  # end
 end
