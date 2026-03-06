@@ -3,10 +3,6 @@ defmodule Tunez.Music do
     otp_app: :tunez,
     extensions: [AshJsonApi.Domain, AshPhoenix]
 
-  forms do
-    form :create_album, args: [:artist_id]
-  end
-
   json_api do
     routes do
       base_route "/artists", Tunez.Music.Artist do
@@ -15,10 +11,21 @@ defmodule Tunez.Music do
         post :create
         patch :update
         delete :destroy
+        related :albums, :read, primary?: true
+      end
+
+      base_route "/albums", Tunez.Music.Album do
+        get :read
+        post :create
+        patch :update
+        delete :destroy
       end
     end
   end
 
+  forms do
+    form :create_album, args: [:artist_id]
+  end
 
   resources do
     resource Tunez.Music.Artist do
