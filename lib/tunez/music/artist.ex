@@ -1,5 +1,14 @@
 defmodule Tunez.Music.Artist do
-  use Ash.Resource, otp_app: :tunez, domain: Tunez.Music, data_layer: AshPostgres.DataLayer
+  use Ash.Resource,
+    otp_app: :tunez,
+    domain: Tunez.Music,
+    data_layer: AshPostgres.DataLayer,
+    extensions: [AshJsonApi.Resource]
+
+  json_api do
+    type "artist"
+    default_fields [:id, :name, :biography, :album_count]
+  end
 
   postgres do
     table "artists"
@@ -8,23 +17,6 @@ defmodule Tunez.Music.Artist do
     custom_indexes do
       index "name gin_trgm_ops", name: "artists_name_gin_index", using: "GIN"
     end
-  end
-
-  attributes do
-    uuid_primary_key :id
-
-    attribute :name, :string do
-      allow_nil? false
-      public? true
-    end
-    attribute :biography, :string
-
-    attribute :previous_names, {:array, :string} do
-      default []
-    end
-
-    create_timestamp :inserted_at, public?: true
-    create_timestamp :updated_at, public?: true
   end
 
   actions do
@@ -82,6 +74,25 @@ defmodule Tunez.Music.Artist do
     default_accept [:name, :biography]
   end
 
+  attributes do
+    uuid_primary_key :id
+
+    attribute :name, :string do
+      allow_nil? false
+      public? true
+    end
+
+    attribute :biography, :string, public?: true
+
+    attribute :previous_names, {:array, :string} do
+      default []
+      public? true
+    end
+
+    create_timestamp :inserted_at, public?: true
+    create_timestamp :updated_at, public?: true
+  end
+
   relationships do
     has_many :albums, Tunez.Music.Album do
       sort year_released: :desc
@@ -112,5 +123,4 @@ defmodule Tunez.Music.Artist do
     #   expr(first(albums, field: :cover_image_url))
     first :cover_image_url, :albums, :cover_image_url
   end
-
 end
