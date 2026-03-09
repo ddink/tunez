@@ -7,17 +7,22 @@ defmodule Tunez.Music do
     queries do
       get Tunez.Music.Artist, :get_artist_by_id, :read
       list Tunez.Music.Artist, :search_artists, :search
+
+      get Tunez.Music.Album, :get_album_by_id, :read
     end
 
     mutations do
       create Tunez.Music.Artist, :create_artist, :create
       update Tunez.Music.Artist, :update_artist, :update
       destroy Tunez.Music.Artist, :destroy_artist, :destroy
+
+      create Tunez.Music.Album, :create_album, :create
+      update Tunez.Music.Album, :update_album, :update
+      destroy Tunez.Music.Album, :destroy_album, :destroy
     end
   end
 
-
-    json_api do
+  json_api do
     routes do
       base_route "/artists", Tunez.Music.Artist do
         get :read
