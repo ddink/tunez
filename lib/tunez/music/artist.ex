@@ -5,10 +5,15 @@ defmodule Tunez.Music.Artist do
     data_layer: AshPostgres.DataLayer,
     extensions: [AshJsonApi.Resource]
 
+  resource do
+    description "A person or a group of people that makes and releases music."
+  end
+
   json_api do
     type "artist"
     default_fields [:id, :name, :biography, :album_count]
     includes [:albums]
+    derive_filter? false
   end
 
   postgres do
@@ -37,7 +42,10 @@ defmodule Tunez.Music.Artist do
     # end
 
     read :search do
+      description "List Artists, optionally filtering by name."
+
       argument :query, :ci_string do
+        description "Return only artists with names including the given value."
         constraints allow_empty?: true
         default ""
       end
