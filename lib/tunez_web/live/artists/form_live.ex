@@ -55,6 +55,7 @@ defmodule TunezWeb.Artists.FormLive do
       update(socket, :form, fn form ->
         AshPhoenix.Form.validate(form, form_data)
       end)
+
     {:noreply, socket}
   end
 
@@ -67,6 +68,7 @@ defmodule TunezWeb.Artists.FormLive do
           |> push_navigate(to: ~p"/artists/#{artist}")
 
         {:noreply, socket}
+
       {:error, form} ->
         socket =
           socket
