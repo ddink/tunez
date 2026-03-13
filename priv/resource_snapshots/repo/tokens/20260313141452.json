@@ -87,10 +87,11 @@
   ],
   "base_filter": null,
   "check_constraints": [],
+  "create_table_options": null,
   "custom_indexes": [],
   "custom_statements": [],
   "has_create_action": true,
-  "hash": "E3243DBEE708855B38B90D65746E493D90CFBDD04D2E03221CFB7258EFDDBA3C",
+  "hash": "950AEC254A5D8B252D445BB0485A0951EF635C3A9C68C62AD59295C5AE4D37FF",
   "identities": [],
   "multitenancy": {
     "attribute": null,

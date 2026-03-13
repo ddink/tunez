@@ -15,10 +15,11 @@
   ],
   "base_filter": null,
   "check_constraints": [],
+  "create_table_options": null,
   "custom_indexes": [],
   "custom_statements": [],
   "has_create_action": false,
-  "hash": "104952A341392520FADB81699FDDF93A3D7872057C78C8427BB71B5D822CC8DF",
+  "hash": "A7279768E0459ECC04794B9C04961D3C663A2D8BAB6D22094A2558DA6ACA357E",
   "identities": [],
   "multitenancy": {
     "attribute": null,

@@ -1,4 +1,4 @@
-defmodule Tunez.Repo.Migrations.MigrateResources1 do
+defmodule Tunez.Repo.Migrations.CreateUsersAndCreateTokens do
   @moduledoc """
   Updates resources based on their most recent snapshots.
 
