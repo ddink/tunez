@@ -3,6 +3,8 @@ defmodule TunezWeb.Artists.ShowLive do
 
   require Logger
 
+  on_mount {TunezWeb.LiveUserAuth, :live_user_required}
+
   def mount(_params, _session, socket) do
     {:ok, socket}
   end

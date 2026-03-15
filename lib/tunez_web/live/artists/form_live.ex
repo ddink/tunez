@@ -1,6 +1,8 @@
 defmodule TunezWeb.Artists.FormLive do
   use TunezWeb, :live_view
 
+  on_mount {TunezWeb.LiveUserAuth, :live_user_required}
+
   def mount(%{"id" => artist_id}, _session, socket) do
     artist = Tunez.Music.get_artist_by_id!(artist_id)
     form = Tunez.Music.form_to_update_artist(artist)

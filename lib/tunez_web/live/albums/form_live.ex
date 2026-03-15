@@ -1,6 +1,8 @@
 defmodule TunezWeb.Albums.FormLive do
   use TunezWeb, :live_view
 
+  on_mount {TunezWeb.LiveUserAuth, :live_user_required}
+
   def mount(%{"id" => album_id}, _session, socket) do
     album = Tunez.Music.get_album_by_id!(album_id, load: [:artist])
     # artist = Tunez.Music.get_artist_by_id!(album.artist_id)

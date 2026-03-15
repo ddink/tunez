@@ -34,6 +34,7 @@ defmodule Tunez.MixProject do
   # Type `mix help deps` for examples and options.
   defp deps do
     [
+      {:ash_authentication_phoenix, "~> 2.15"},
       {:bcrypt_elixir, "~> 3.0"},
       {:simple_sat, "~> 0.1"},
       # {:picosat_elixir, "~> 0.2"},
@@ -52,7 +53,7 @@ defmodule Tunez.MixProject do
       {:postgrex, ">= 0.0.0"},
       {:phoenix_html, "~> 4.1"},
       {:phoenix_live_reload, "~> 1.2", only: :dev},
-      {:phoenix_live_view, "~> 1.0.0"},
+      {:phoenix_live_view, "~> 1.1"},
       # Floki 0.38 not compatible with PhoenixTest https://github.com/germsvel/phoenix_test/issues/223
       {:floki, ">= 0.30.0 and < 0.38.0", only: :test},
       {:phoenix_live_dashboard, "~> 0.8.3"},
@@ -69,7 +70,7 @@ defmodule Tunez.MixProject do
       {:req, "~> 0.5"},
       {:telemetry_metrics, "~> 1.0"},
       {:telemetry_poller, "~> 1.0"},
-      {:gettext, "~> 0.26 and >= 0.26.1"},
+      {:gettext, "~> 1.0"},
       {:jason, "~> 1.2"},
       {:dns_cluster, "~> 0.2"},
       {:bandit, "~> 1.5"},
