@@ -1,10 +1,46 @@
 defmodule Tunez.Accounts do
-  use Ash.Domain, otp_app: :tunez, extensions: [AshJsonApi.Domain]
+  use Ash.Domain, otp_app: :tunez, extensions: [AshGraphql.Domain, AshJsonApi.Domain]
+
+  graphql do
+    queries do
+      get Tunez.Accounts.User, :sign_in_user, :sign_in_with_password do
+        # Removes the need for an id input in the query.
+        identity false
+
+        # Necessary to return token metadata in the API response.
+        #
+        # Normally, queries only return plain data which leaves nowhere
+        # to add metadata in the response.
+        #
+        # This line adds a new GraphQL return type which will add the token
+        # to the data being returned by the response.
+        type_name :user_with_token
+      end
+    end
+
+    mutations do
+      create Tunez.Accounts.User, :register_user, :register_with_password
+    end
+  end
 
   json_api do
     routes do
       base_route "/users", Tunez.Accounts.User do
-        post :register_with_password, route: "/register"
+        post :register_with_password do
+          route "/register"
+
+          metadata fn _subject, user, _request ->
+            %{token: user.__metadata__.token}
+          end
+        end
+
+        post :sign_in_with_password do
+          route "/sign-in"
+
+          metadata fn _subject, user, _request ->
+            %{token: user.__metadata__.token}
+          end
+        end
       end
     end
   end
