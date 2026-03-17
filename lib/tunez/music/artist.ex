@@ -3,7 +3,8 @@ defmodule Tunez.Music.Artist do
     otp_app: :tunez,
     domain: Tunez.Music,
     data_layer: AshPostgres.DataLayer,
-    extensions: [AshGraphql.Resource, AshJsonApi.Resource]
+    extensions: [AshGraphql.Resource, AshJsonApi.Resource],
+    authorizers: [Ash.Policy.Authorizer]
 
   graphql do
     type :artist
@@ -144,5 +145,56 @@ defmodule Tunez.Music.Artist do
     # calculate :cover_image_url, :string,
     #   expr(first(albums, field: :cover_image_url))
     first :cover_image_url, :albums, :cover_image_url
+  end
+
+  policies do
+    # the following bypass would make the other policies that authorize
+    # admin actors unnecessary
+    # bypass actor_attribute_equals(:role, :admin) do
+    #   authorize_if always()
+    # end
+
+    policy action(:create) do
+      authorize_if actor_attribute_equals(:role, :admin)
+    end
+
+    policy action(:update) do
+      authorize_if actor_attribute_equals(:role, :admin)
+      authorize_if actor_attribute_equals(:role, :editor)
+    end
+
+    policy action(:destroy) do
+      authorize_if actor_attribute_equals(:role, :admin)
+    end
+
+    # This is an example of a filter check for a read action policy.
+    # policy action_type(:read) do
+    #   authorize_if expr(secret == false)
+    # end
+
+    # This is an example of a simple check for a read action policy.
+    # policy action_type(:read) do
+    #   authorize_if actor_attribute_equals(:role, :admin)
+    # end
+
+    # Both types of reaction policy checks can also be used together.
+    # policy action_type(:read) do
+    #   authorize_if expr(secret == false)
+    #   authorize_if actor_attribute_equals(:role, :admin)
+    # end
+
+    # The access_type macro determines when the policies are applied.
+    # By default the access_type is filter. A strict access type requires
+    # every check to be met or else it returns a forbidden error.
+    # policy action_type(:read) do
+    #   access_type :filter
+
+    #   forbid_if expr(album_count > 0)
+    #   authorize_if actor_attribute_equals(:role, :admin)
+    # end
+
+    policy action_type(:read) do
+      authorize_if always()
+    end
   end
 end
