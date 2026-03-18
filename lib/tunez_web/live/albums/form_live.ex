@@ -4,9 +4,16 @@ defmodule TunezWeb.Albums.FormLive do
   on_mount {TunezWeb.LiveUserAuth, :live_user_required}
 
   def mount(%{"id" => album_id}, _session, socket) do
-    album = Tunez.Music.get_album_by_id!(album_id, load: [:artist])
+    album = Tunez.Music.get_album_by_id!(album_id,
+      load: [:artist],
+      actor: socket.assigns.current_user
+    )
     # artist = Tunez.Music.get_artist_by_id!(album.artist_id)
-    form = Tunez.Music.form_to_update_album(album)
+    form = Tunez.Music.form_to_update_album(
+      album,
+      actor: socket.assigns.current_user
+    )
+    |> AshPhoenix.Form.ensure_can_submit!()
 
     socket =
       socket
@@ -18,8 +25,15 @@ defmodule TunezWeb.Albums.FormLive do
   end
 
   def mount(%{"artist_id" => artist_id}, _session, socket) do
-    artist = Tunez.Music.get_artist_by_id!(artist_id)
-    form = Tunez.Music.form_to_create_album(artist.id)
+    artist = Tunez.Music.get_artist_by_id!(artist_id,
+      actor: socket.assigns.current_user
+    )
+
+    form = Tunez.Music.form_to_create_album(
+      artist.id,
+      actor: socket.assigns.current_user
+    )
+    |> AshPhoenix.Form.ensure_can_submit!()
 
     socket =
       socket

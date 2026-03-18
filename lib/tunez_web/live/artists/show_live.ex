@@ -3,14 +3,19 @@ defmodule TunezWeb.Artists.ShowLive do
 
   require Logger
 
-  on_mount {TunezWeb.LiveUserAuth, :live_user_required}
+  on_mount {TunezWeb.LiveUserAuth, :live_user_optional}
 
   def mount(_params, _session, socket) do
     {:ok, socket}
   end
 
   def handle_params(%{"id" => artist_id}, _url, socket) do
-    artist = Tunez.Music.get_artist_by_id!(artist_id, load: [:albums])
+    artist =
+      Tunez.Music.get_artist_by_id!(
+        artist_id,
+        load: [:albums],
+        actor: socket.assigns.current_user
+      )
 
     # albums = artist.albums
 
@@ -33,7 +38,7 @@ defmodule TunezWeb.Artists.ShowLive do
         <:subtitle :if={@artist.previous_names != []}>
           formerly known as: {Enum.join(@artist.previous_names, ", ")}
         </:subtitle>
-        <:action>
+        <:action :if={Tunez.Music.can_destroy_artist?(@current_user, @artist)}>
           <.button_link
             kind="error"
             inverse
@@ -43,7 +48,7 @@ defmodule TunezWeb.Artists.ShowLive do
             Delete Artist
           </.button_link>
         </:action>
-        <:action>
+        <:action :if={Tunez.Music.can_update_artist?(@current_user, @artist)}>
           <.button_link navigate={~p"/artists/#{@artist.id}/edit"} kind="primary" inverse>
             Edit Artist
           </.button_link>
@@ -51,13 +56,13 @@ defmodule TunezWeb.Artists.ShowLive do
       </.header>
       <div class="mb-6">{formatted(@artist.biography)}</div>
 
-      <.button_link navigate={~p"/artists/#{@artist.id}/albums/new"} kind="primary">
+      <.button_link navigate={~p"/artists/#{@artist.id}/albums/new"} kind="primary" :if={Tunez.Music.can_create_album?(@current_user)}>
         New Album
       </.button_link>
 
       <ul class="mt-10 space-y-6 md:space-y-10">
         <li :for={album <- @artist.albums}>
-          <.album_details album={album} />
+          <.album_details album={album} current_user={@current_user} />
         </li>
       </ul>
     </Layouts.app>
@@ -75,7 +80,7 @@ defmodule TunezWeb.Artists.ShowLive do
           <.h2>
             {@album.name} ({@album.year_released})
           </.h2>
-          <:action>
+          <:action :if={Tunez.Music.can_destroy_album?(@current_user, @album)}>
             <.button_link
               size="sm"
               inverse
@@ -87,7 +92,7 @@ defmodule TunezWeb.Artists.ShowLive do
               Delete
             </.button_link>
           </:action>
-          <:action>
+          <:action :if={Tunez.Music.can_update_album?(@current_user, @album)}>
             <.button_link size="sm" kind="primary" inverse navigate={~p"/albums/#{@album.id}/edit"}>
               Edit
             </.button_link>
@@ -146,7 +151,10 @@ defmodule TunezWeb.Artists.ShowLive do
   end
 
   def handle_event("destroy-artist", _params, socket) do
-    case Tunez.Music.destroy_artist(socket.assigns.artist) do
+    case Tunez.Music.destroy_artist(
+      socket.assigns.artist,
+      actor: socket.assigns.current_user
+    ) do
       :ok ->
         socket =
           socket
@@ -167,7 +175,10 @@ defmodule TunezWeb.Artists.ShowLive do
   end
 
   def handle_event("destroy-album", %{"id" => album_id}, socket) do
-    case Tunez.Music.destroy_album(album_id) do
+    case Tunez.Music.destroy_album(
+      album_id,
+      actor: socket.assigns.current_user
+    ) do
       :ok ->
         socket =
           socket
