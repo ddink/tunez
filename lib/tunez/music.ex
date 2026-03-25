@@ -60,6 +60,8 @@ defmodule Tunez.Music do
         default_options: [
           load: [:album_count, :latest_album_year_released, :cover_image_url]
         ]
+
+      define_calculation :artist_name_length, calculation: :name_length, args: [{:ref, :name}]
     end
 
     resource Tunez.Music.Album do
