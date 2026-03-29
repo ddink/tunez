@@ -112,7 +112,7 @@ defmodule Tunez.Music.Artist do
     end
 
     create_timestamp :inserted_at, public?: true
-    create_timestamp :updated_at, public?: true
+    update_timestamp :updated_at, public?: true
   end
 
   relationships do

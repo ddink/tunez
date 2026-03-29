@@ -28,10 +28,22 @@ defmodule Tunez.Music.Album do
 
     create :create do
       accept [:name, :year_released, :cover_image_url, :artist_id]
+
+      ## The above line could be written as below:
+      #
+      # accept [:name, :year_released, :cover_image_url]
+      # argument :artist_id, :uuid, allow_nil?: false
+      # change manage_relationship(:artist_id, type: :append_and_remove)
+
+      argument :tracks, {:array, :map}
+      change manage_relationship(:tracks, type: :direct_control)
     end
 
     update :update do
       accept [:name, :year_released, :cover_image_url]
+      require_atomic? false
+      argument :tracks, {:array, :map}
+      change manage_relationship(:tracks, type: :direct_control)
     end
   end
 
@@ -82,6 +94,10 @@ defmodule Tunez.Music.Album do
 
     belongs_to :created_by, Tunez.Accounts.User
     belongs_to :updated_by, Tunez.Accounts.User
+
+    has_many :tracks, Tunez.Music.Track do
+      sort order: :asc
+    end
   end
 
   identities do
