@@ -36,14 +36,16 @@ defmodule Tunez.Music.Album do
       # change manage_relationship(:artist_id, type: :append_and_remove)
 
       argument :tracks, {:array, :map}
-      change manage_relationship(:tracks, type: :direct_control)
+      change manage_relationship(:tracks, type: :direct_control,
+        order_is_key: :order)
     end
 
     update :update do
       accept [:name, :year_released, :cover_image_url]
       require_atomic? false
       argument :tracks, {:array, :map}
-      change manage_relationship(:tracks, type: :direct_control)
+      change manage_relationship(:tracks, type: :direct_control,
+        order_is_key: :order)
     end
   end
 
