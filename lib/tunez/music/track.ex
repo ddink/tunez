@@ -6,7 +6,7 @@ defmodule Tunez.Music.Track do
     authorizers: [Ash.Policy.Authorizer]
 
   preparations do
-    prepare build(load: [:number])
+    prepare build(load: [:number, :duration])
   end
 
   policies do
@@ -56,16 +56,30 @@ defmodule Tunez.Music.Track do
 
     create :create do
       primary? true
-      accept [:order, :name, :duration_seconds, :album_id]
+      accept [:order, :name, :album_id]
+      argument :duration, :string, allow_nil?: false
+      change Tunez.Music.Changes.MinutesToSeconds, only_when_valid?: true
     end
 
     update :update do
       primary? true
-      accept [:order, :name, :duration_seconds]
+      accept [:order, :name]
+      require_atomic? false
+      argument :duration, :string, allow_nil?: false
+      change Tunez.Music.Changes.MinutesToSeconds, only_when_valid?: true
     end
   end
 
   calculations do
     calculate :number, :integer, expr(order + 1)
+
+    # # The duration calculation could be written with an anonymous function,
+    # # like so:
+    # calculate :duration, :string, fn tracks, context ->
+    #   # Code to calculate duration for each track
+    # end
+
+    # Or with a separate calculation module:
+    calculate :duration, :string, Tunez.Music.Calculations.SecondsToMinutes
   end
 end

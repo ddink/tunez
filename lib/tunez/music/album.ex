@@ -138,4 +138,12 @@ defmodule Tunez.Music.Album do
       )
     end
   end
+
+  aggregates do
+    sum :duration_seconds, :tracks, :duration_seconds
+  end
+
+  calculations do
+    calculate :duration, :string, Tunez.Music.Calculations.SecondsToMinutes
+  end
 end
