@@ -3,17 +3,16 @@ defmodule Tunez.Music.Track do
     otp_app: :tunez,
     domain: Tunez.Music,
     data_layer: AshPostgres.DataLayer,
-    authorizers: [Ash.Policy.Authorizer]
+    authorizers: [Ash.Policy.Authorizer],
+    extensions: [AshGraphql.Resource, AshJsonApi.Resource]
 
-  preparations do
-    prepare build(load: [:number, :duration])
+  graphql do
+    type :track
   end
 
-  policies do
-    policy always() do
-      authorize_if accessing_from(Tunez.Music.Album, :tracks)
-      authorize_if action_type(:read)
-    end
+  json_api do
+    type "track"
+    default_fields [:number, :name, :duration]
   end
 
   postgres do
@@ -22,32 +21,6 @@ defmodule Tunez.Music.Track do
 
     references do
       reference :album, index?: true, on_delete: :delete
-    end
-  end
-
-  attributes do
-    uuid_primary_key :id
-
-    attribute :order, :integer do
-      allow_nil? false
-    end
-
-    attribute :name, :string do
-      allow_nil? false
-    end
-
-    attribute :duration_seconds, :integer do
-      allow_nil? false
-      constraints min: 1
-    end
-
-    create_timestamp :inserted_at
-    update_timestamp :updated_at
-  end
-
-  relationships do
-    belongs_to :album, Tunez.Music.Album do
-      allow_nil? false
     end
   end
 
@@ -70,8 +43,48 @@ defmodule Tunez.Music.Track do
     end
   end
 
+  policies do
+    policy always() do
+      authorize_if accessing_from(Tunez.Music.Album, :tracks)
+      authorize_if action_type(:read)
+    end
+  end
+
+  preparations do
+    prepare build(load: [:number, :duration])
+  end
+
+  attributes do
+    uuid_primary_key :id
+
+    attribute :order, :integer do
+      allow_nil? false
+    end
+
+    attribute :name, :string do
+      allow_nil? false
+      public? true
+    end
+
+    attribute :duration_seconds, :integer do
+      allow_nil? false
+      constraints min: 1
+    end
+
+    create_timestamp :inserted_at
+    update_timestamp :updated_at
+  end
+
+  relationships do
+    belongs_to :album, Tunez.Music.Album do
+      allow_nil? false
+    end
+  end
+
   calculations do
-    calculate :number, :integer, expr(order + 1)
+    calculate :number, :integer, expr(order + 1) do
+      public? true
+    end
 
     # # The duration calculation could be written with an anonymous function,
     # # like so:
@@ -80,6 +93,8 @@ defmodule Tunez.Music.Track do
     # end
 
     # Or with a separate calculation module:
-    calculate :duration, :string, Tunez.Music.Calculations.SecondsToMinutes
+    calculate :duration, :string, Tunez.Music.Calculations.SecondsToMinutes do
+      public? true
+    end
   end
 end

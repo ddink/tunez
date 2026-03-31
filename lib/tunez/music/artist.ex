@@ -21,7 +21,7 @@ defmodule Tunez.Music.Artist do
   json_api do
     type "artist"
     default_fields [:id, :name, :biography, :album_count]
-    includes [:albums]
+    includes albums: [:tracks]
     derive_filter? false
   end
 
