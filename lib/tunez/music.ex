@@ -19,6 +19,9 @@ defmodule Tunez.Music do
       create Tunez.Music.Album, :create_album, :create
       update Tunez.Music.Album, :update_album, :update
       destroy Tunez.Music.Album, :destroy_album, :destroy
+
+      create Tunez.Music.ArtistFollower, :follow_artist, :create
+      destroy Tunez.Music.ArtistFollower, :unfollow_artist, :destroy
     end
   end
 
@@ -72,6 +75,42 @@ defmodule Tunez.Music do
     end
 
     resource Tunez.Music.Track
-    resource Tunez.Music.ArtistFollower
+
+    resource Tunez.Music.ArtistFollower do
+      # This block's generated function accepts an artist resource instance
+      # as an argument...
+      define :follow_artist do
+        action :create
+        args [:artist]
+
+        # and defines that argument as a custom input specifically for the
+        # code interface, where a transform function (distinguished by
+        # the transform macro) converts it into an artist_id argument
+        custom_input :artist, :struct do
+          constraints instance_of: Tunez.Music.Artist
+          transform to: :artist_id, using: & &1.id
+        end
+      end
+
+      define :unfollow_artist do
+        action :destroy
+        args [:artist]
+        # require_reference? true would make this function look like:
+        #
+        #     Tunez.Music.unfollow_artist(record, artist, params, opts)
+        #
+        # setting it to true removes the need for a record argument:
+        #
+        #     Tunez.Music.unfollow_artist(artist, params, opts)
+        #
+        # require_reference? false
+        get? true # this automatically sets require_reference? false
+
+        custom_input :artist, :struct do
+          constraints instance_of: Tunez.Music.Artist
+          transform to: :artist_id, using: & &1.id
+        end
+      end
+    end
   end
 end

@@ -139,6 +139,9 @@ defmodule Tunez.Music.Artist do
     # calculate :cover_image_url, :string,
     #   expr(first(albums, field: :cover_image_url))
     calculate :name_length, :integer, expr(string_length(name))
+    calculate :followed_by_me,
+              :boolean,
+              expr(exists(follower_relationships, follower_id == ^actor(:id)))
   end
 
   aggregates do
