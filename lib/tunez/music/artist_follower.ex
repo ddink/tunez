@@ -4,7 +4,7 @@ defmodule Tunez.Music.ArtistFollower do
     domain: Tunez.Music,
     data_layer: AshPostgres.DataLayer,
     extensions: [AshGraphql.Resource],
-    authorizers: Ash.Policy.Authorizer
+    authorizers: [Ash.Policy.Authorizer]
 
   graphql do
     type :artist_follower
@@ -21,6 +21,15 @@ defmodule Tunez.Music.ArtistFollower do
   end
 
   actions do
+    read :for_artist do
+      argument :artist_id, :uuid do
+        allow_nil? false
+      end
+
+      filter expr(artist_id == ^arg(:artist_id))
+      pagination keyset?: true, required?: false
+    end
+
     create :create do
       # The block immediately below this line contains a constraint that
       # requires the use of an instance of an artist resource:
