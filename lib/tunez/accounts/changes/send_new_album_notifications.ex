@@ -18,7 +18,7 @@ defmodule Tunez.Accounts.Changes.SendNewAlbumNotifications do
         %{album_id: album.id, user_id: follower_id}
       end)
       |> Ash.bulk_create!(Tunez.Accounts.Notification, :create,
-        authorize?: false
+        authorize?: false, notify?: true
       )
 
       {:ok, album}
