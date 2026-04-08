@@ -117,17 +117,18 @@ defmodule Tunez.Generator do
   - `:user_id` - Specify the user ID for the notification
   - `:album_id` - Specify the album ID for the notification
   """
-  def notification(_opts \\ []) do
-    raise "Uncomment the `notification` generator content in `test/support/generator.ex` (and remove this line)"
-    # user_id = opts[:user_id] || once(:default_user_id, fn -> generate(user()).id end)
-    # album_id = opts[:album_id] || once(:default_album_id, fn -> generate(album()).id end)
+  def notification(opts \\ []) do
+    # raise "Uncomment the `notification` generator content in `test/support/generator.ex` (and remove this line)"
 
-    # changeset_generator(
-    #   Tunez.Accounts.Notification,
-    #   :create,
-    #   overrides: %{user_id: user_id, album_id: album_id},
-    #   authorize?: false
-    # )
+    user_id = opts[:user_id] || once(:default_user_id, fn -> generate(user()).id end)
+    album_id = opts[:album_id] || once(:default_album_id, fn -> generate(album()).id end)
+
+    changeset_generator(
+      Tunez.Accounts.Notification,
+      :create,
+      overrides: %{user_id: user_id, album_id: album_id},
+      authorize?: false
+    )
   end
 
   @doc """

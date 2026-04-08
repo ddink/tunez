@@ -55,6 +55,7 @@ defmodule Tunez.Accounts do
 
     resource Tunez.Accounts.Notification do
       define :notifications_for_user, action: :for_user
+      define :notifications_for_album, action: :for_album, args: [:album_id]
       define :dismiss_notification, action: :destroy
     end
   end

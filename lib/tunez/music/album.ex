@@ -20,12 +20,20 @@ defmodule Tunez.Music.Album do
     repo Tunez.Repo
 
     references do
-      reference :artist, index?: true, on_delete: :delete
+      reference :artist, index?: true
     end
   end
 
   actions do
-    defaults [:read, :destroy]
+    defaults [:read]
+
+    destroy :destroy do
+      primary? true
+      require_atomic? false
+      change cascade_destroy(:notifications, return_notifications?: true,
+        after_action?: false)
+      change Tunez.Music.Changes.DestroyNotifications
+    end
 
     create :create do
       accept [:name, :year_released, :cover_image_url, :artist_id]
@@ -102,6 +110,8 @@ defmodule Tunez.Music.Album do
       sort order: :asc
       public? true
     end
+
+    has_many :notifications, Tunez.Accounts.Notification
   end
 
   identities do
@@ -136,9 +146,7 @@ defmodule Tunez.Music.Album do
     end
 
     policy action([:update, :destroy]) do
-      authorize_if expr(
-        ^actor(:role) == :editor and created_by_id == ^actor(:id)
-      )
+      authorize_if expr(can_manage_album?)
     end
   end
 
@@ -148,5 +156,12 @@ defmodule Tunez.Music.Album do
 
   calculations do
     calculate :duration, :string, Tunez.Music.Calculations.SecondsToMinutes
+
+    calculate :can_manage_album?,
+              :boolean,
+              expr(
+                ^actor(:role) == :admin or
+                (^actor(:role) == :editor and created_by_id == ^actor(:id))
+              )
   end
 end

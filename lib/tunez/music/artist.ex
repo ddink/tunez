@@ -71,7 +71,7 @@ defmodule Tunez.Music.Artist do
     end
 
     update :update do
-      require_atomic? false
+      # require_atomic? false
 
       accept [:name, :biography]
 
@@ -92,7 +92,13 @@ defmodule Tunez.Music.Artist do
       change Tunez.Music.Changes.UpdatePreviousNames, where: [changing(:name)]
     end
 
-    defaults [:create, :read, :destroy]
+    destroy :destroy do
+      primary? true
+      change cascade_destroy(:albums, return_notifications?: true,
+        after_action?: false)
+    end
+
+    defaults [:create, :read]
     default_accept [:name, :biography]
   end
 

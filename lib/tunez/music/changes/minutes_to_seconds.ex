@@ -39,4 +39,9 @@ defmodule Tunez.Music.Changes.MinutesToSeconds do
     [minutes, seconds] = String.split(duration, ":", parts: 2)
     String.to_integer(minutes) * 60 + String.to_integer(seconds)
   end
+
+  @impl true
+  def atomic(changeset, opts, context) do
+    {:ok, change(changeset, opts, context)}
+  end
 end
